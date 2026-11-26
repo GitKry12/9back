@@ -5,6 +5,10 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+import auth
+from auth import CurrentUser
+from schemas import UserOut
+
 import counter
 import problem
 import services
@@ -21,12 +25,18 @@ app.add_middleware(
     allow_methods=["*"], allow_headers=["*"],
 )
 SessionDep = Annotated[Session, Depends(get_db)]
+app.include_router(auth.router)
 app.include_router(graphql_app, prefix="/graphql")
 
 
 @app.get("/")
 def read_root():
     return {"message": "Course Catalog API is running"}
+
+
+@app.get("/me", response_model=UserOut)
+def me(user: CurrentUser):
+    return user
 
 
 def pagination(
