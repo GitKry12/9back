@@ -3,7 +3,7 @@
 from sqlalchemy import select, text
 
 from db import Base, SessionLocal
-from models import Course, Enrollment, Student
+from models import Course, Enrollment, Student, User
 
 
 DB_NAMES = """
@@ -16,7 +16,7 @@ SELECT indexname FROM pg_indexes WHERE schemaname = 'public'
 
 def main() -> int:
     with SessionLocal() as db:
-        for model in (Course, Student, Enrollment):
+        for model in (Course, Student, Enrollment, User):
             rows = db.scalars(select(model)).all()
             print(f"{model.__tablename__}: {len(rows)} rows")
         stored = {name for name in db.scalars(text(DB_NAMES)) if not name.startswith("alembic")}
