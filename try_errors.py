@@ -3,6 +3,8 @@ import os
 
 import httpx
 
+from demo_client import bearer
+
 CASES = [
     ("email already taken", "/students", {"name": "Aigerim Two", "email": "aigerim@example.com"}, 409, "email-taken"),
     ("already enrolled", "/enrollments", {"courseId": "ai-integration", "studentId": 3}, 409, "already-enrolled"),
@@ -15,6 +17,7 @@ CASES = [
 def main() -> int:
     passed = 0
     with httpx.Client(base_url=os.getenv("API_BASE_URL", "http://127.0.0.1:8000"), trust_env=False) as client:
+        client.headers.update(bearer(client, 'admin@example.com'))
         for name, route, body, expected, slug in CASES:
             response = client.post(route, json=body)
             payload = response.json()
