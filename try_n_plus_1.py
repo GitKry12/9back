@@ -3,6 +3,8 @@ import os
 
 import httpx
 
+from demo_client import bearer
+
 QUERIES = [
     ("students -> enrollments -> course", "{ students { name enrollments { course { title } } } }"),
     ("enrollments -> course, student", "{ enrollments { id course { title } student { name } } }"),
@@ -11,6 +13,7 @@ QUERIES = [
 
 def main() -> None:
     with httpx.Client(base_url=os.getenv("API_BASE_URL", "http://127.0.0.1:8000"), trust_env=False) as client:
+        client.headers.update(bearer(client, 'admin@example.com'))
         for title, query in QUERIES:
             response = client.post("/graphql", json={"query": query})
             response.raise_for_status()
